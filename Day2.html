@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Advanced Algorithms: Fast & Slow Pointers + Prefix Sums</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            line-height: 1.6; 
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        .container { 
+            max-width: 1200px; 
+            margin: 0 auto; 
+            padding: 20px; 
+            background: white; 
+            margin-top: 20px; 
+            border-radius: 15px; 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        .header { 
+            text-align: center; 
+            padding: 30px 0; 
+            background: linear-gradient(45deg, #3498db, #2c3e50); 
+            color: white; 
+            border-radius: 10px; 
+            margin-bottom: 30px; 
+        }
+        .nav { 
+            display: flex; 
+            justify-content: center; 
+            gap: 20px; 
+            margin-bottom: 30px; 
+            flex-wrap: wrap;
+        }
+        .nav-btn { 
+            padding: 10px 20px; 
+            background: #3498db; 
+            color: white; 
+            border: none; 
+            border-radius: 25px; 
+            cursor: pointer; 
+            transition: all 0.3s;
+        }
+        .nav-btn:hover { background: #2980b9; transform: translateY(-2px); }
+        .section { 
+            background: #f8f9fa; 
+            margin: 20px 0; 
+            padding: 25px; 
+            border-radius: 10px; 
+            border-left: 5px solid #3498db; 
+        }
+        .code { 
+            background: #1e1e1e; 
+            color: #d4d4d4; 
+            padding: 20px; 
+            border-radius: 8px; 
+            overflow-x: auto; 
+            font-family: 'Fira Code', 'Courier New', monospace; 
+            margin: 15px 0;
+            border: 1px solid #333;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+        .keyword { color: #569cd6; }
+        .string { color: #ce9178; }
+        .comment { color: #6a9955; font-style: italic; }
+        .function { color: #dcdcaa; }
+        .number { color: #b5cea8; }
+        .highlight { 
+            background: linear-gradient(45deg, #ffd700, #ffed4e); 
+            padding: 3px 6px; 
+            border-radius: 4px; 
+            font-weight: bold;
+        }
+        h1 { font-size: 2.5em; margin-bottom: 10px; }
+        h2 { 
+            color: #2c3e50; 
+            border-bottom: 3px solid #3498db; 
+            padding-bottom: 10px; 
+            margin: 25px 0 15px 0; 
+        }
+        h3 { color: #34495e; margin: 20px 0 10px 0; }
+        .complexity { 
+            background: #e8f5e8; 
+            border: 1px solid #4caf50; 
+            padding: 10px; 
+            border-radius: 5px; 
+            margin: 10px 0; 
+        }
+        .example { 
+            background: #fff3e0; 
+            border-left: 4px solid #ff9800; 
+            padding: 15px; 
+            margin: 15px 0; 
+        }
+        .grid { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); 
+            gap: 20px; 
+            margin: 20px 0; 
+        }
+        .card { 
+            background: white; 
+            padding: 20px; 
+            border-radius: 10px; 
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1); 
+            border-top: 4px solid #3498db; 
+        }
+        .pros-cons { 
+            display: grid; 
+            grid-template-columns: 1fr 1fr; 
+            gap: 20px; 
+            margin: 20px 0; 
+        }
+        .pros { background: #d4edda; border-left: 4px solid #28a745; padding: 15px; }
+        .cons { background: #f8d7da; border-left: 4px solid #dc3545; padding: 15px; }
+        .interactive { 
+            background: #e3f2fd; 
+            border: 2px solid #2196f3; 
+            padding: 20px; 
+            border-radius: 10px; 
+            margin: 20px 0; 
+        }
+        .btn { 
+            background: #3498db; 
+            color: white; 
+            border: none; 
+            padding: 10px 15px; 
+            border-radius: 5px; 
+            cursor: pointer; 
+            margin: 5px; 
+        }
+        .btn:hover { background: #2980b9; }
+        table { 
+            width: 100%; 
+            border-collapse: collapse; 
+            margin: 15px 0; 
+        }
+        th, td { 
+            border: 1px solid #ddd; 
+            padding: 12px; 
+            text-align: left; 
+        }
+        th { background: #3498db; color: white; }
+        .visual { 
+            text-align: center; 
+            margin: 20px 0; 
+            padding: 20px; 
+            background: #f0f8ff; 
+            border-radius: 10px; 
+        }
+        @media (max-width: 768px) {
+            .container { margin: 10px; padding: 15px; }
+            .nav { flex-direction: column; align-items: center; }
+            .pros-cons { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚀 Advanced Algorithms Masterclass</h1>
+            <p>Fast & Slow Pointers + Prefix Sums Techniques</p>
+        </div>
+
+        <div class="nav">
+            <button class="nav-btn" onclick="scrollTo('pointers')">Fast & Slow Pointers</button>
+            <button class="nav-btn" onclick="scrollTo('prefix')">Prefix Sums</button>
+            <button class="nav-btn" onclick="scrollTo('comparison')">Comparison</button>
+            <button class="nav-btn" onclick="scrollTo('practice')">Practice</button>
+        </div>
+
+        <section id="pointers" class="section">
+            <h2>🐢🐰 Fast & Slow Pointers (Floyd's Cycle Detection)</h2>
+            
+            <div class="grid">
+                <div class="card">
+                    <h3>Core Concept</h3>
+                    <p>Two pointers traverse at different speeds. Fast moves 2 steps, slow moves 1 step. When they meet, mathematical properties reveal structural information.</p>
+                </div>
+                <div class="card">
+                    <h3>Mathematical Foundation</h3>
+                    <p>If cycle length = C, after meeting point, distance from start to cycle entry = distance from meeting point to cycle entry.</p>
+                </div>
+            </div>
+
+            <h3>📋 ListNode Structure & Operations</h3>
+            <div class="code">
+<span class="keyword">class</span> <span class="function">ListNode</span>:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">"""Singly Linked List Node"""</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">def</span> <span class="function">__init__</span>(<span class="keyword">self</span>, val=<span class="number">0</span>, next=<span class="keyword">None</span>):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">self</span>.val = val<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">self</span>.next = next<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">def</span> <span class="function">__str__</span>(<span class="keyword">self</span>):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span> <span class="string">f"Node({self.val})"</span><br>
+<br>
+<span class="comment"># Helper Functions for ListNode</span><br>
+<span class="keyword">def</span> <span class="function">create_linked_list</span>(arr):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">"""Create linked list from array"""</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">if not</span> arr:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return None</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;head = ListNode(arr[<span class="number">0</span>])<br>
+&nbsp;&nbsp;&nbsp;&nbsp;current = head<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">for</span> val <span class="keyword">in</span> arr[<span class="number">1</span>:]:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;current.next = ListNode(val)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;current = current.next<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span> head<br>
+<br>
+<span class="keyword">def</span> <span class="function">print_list</span>(head, max_nodes=<span class="number">20</span>):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">"""Print linked list (with cycle detection)"""</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;result = []<br>
+&nbsp;&nbsp;&nbsp;&nbsp;current = head<br>
+&nbsp;&nbsp;&nbsp;&nbsp;count = <span class="number">0</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">while</span> current <span class="keyword">and</span> count < max_nodes:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;result.append(<span class="string">str</span>(current.val))<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;current = current.next<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;count += <span class="number">1</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">if</span> current:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;result.append(<span class="string">"..."</span>)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span> <span class="string">" -> "</span>.join(result)<br>
+<br>
+<span class="keyword">def</span> <span class="function">create_cycle</span>(head, pos):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">"""Create cycle by connecting tail to position"""</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">if not</span> head <span class="keyword">or</span> pos < <span class="number">0</span>:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span> head<br>
+&nbsp;&nbsp;&nbsp;&nbsp;nodes = []<br>
+&nbsp;&nbsp;&nbsp;&nbsp;current = head<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">while</span> current:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;nodes.append(current)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;current = current.next<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">if</span> pos < len(nodes):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;nodes[-<span class="number">1</span>].next = nodes[pos]<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span> head
+            </div>
+
+            <h3>🔍 Complete Fast & Slow Pointer Algorithms</h3>
+            <div class="code">
+<span class="comment"># 1. Basic Cycle Detection</span><br>
+<span class="keyword">def</span> <span class="function">has_cycle</span>(head):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">"""Floyd's Cycle Detection - O(n) time, O(1) space"""</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">if not</span> head <span class="keyword">or not</span> head.next:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return False</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;slow = fast = head<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">while</span> fast <span class="keyword">and</span> fast.next:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;slow = slow.next<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;fast = fast.next.next<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">if</span> slow == fast:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return True</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return False</span><br>
+<br>
+<span class="comment"># 2. Find Cycle Start (Advanced)</span><br>
+<span class="keyword">def</span> <span class="function">detect_cycle_start</span>(head):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">"""Find where cycle begins - Mathematical proof based"""</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">if not</span> head <span class="keyword">or not</span> head.next:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return None</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment"># Phase 1: Detect cycle existence</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;slow = fast = head<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">while</span> fast <span class="keyword">and</span> fast.next:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;slow = slow.next<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;fast = fast.next.next<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">if</span> slow == fast:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">break</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">else</span>:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return None</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment"># Phase 2: Find cycle start</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;slow = head<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">while</span> slow != fast:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;slow = slow.next<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;fast = fast.next<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span> slow<br>
+<br>
+<span class="comment"># 3. Find Middle Node</span><br>
+<span class="keyword">def</span> <span class="function">find_middle</span>(head):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">"""Find middle node - for odd length returns center, for even returns second middle"""</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">if not</span> head:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return None</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;slow = fast = head<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">while</span> fast <span class="keyword">and</span> fast.next:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;slow = slow.next<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;fast = fast.next.next<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span> slow<br>
+<br>
+<span class="comment"># 4. Find Nth Node from End</span><br>
+<span class="keyword">def</span> <span class="function">nth_from_end</span>(head, n):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">"""Find nth node from end using two pointers"""</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">if not</span> head <span class="keyword">or</span> n <= <span class="number">0</span>:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return None</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;fast = slow = head<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment"># Move fast pointer n steps ahead</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">for</span> _ <span class="keyword">in</span> range(n):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">if not</span> fast:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return None</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;fast = fast.next<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment"># Move both pointers until fast reaches end</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">while</span> fast:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;slow = slow.next<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;fast = fast.next<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span> slow<br>
+<br>
+<span class="comment"># 5. Remove Nth Node from End</span><br>
+<span class="keyword">def</span> <span class="function">remove_nth_from_end</span>(head, n):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">"""Remove nth node from end - handles edge cases"""</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;dummy = ListNode(<span class="number">0</span>, head)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;fast = slow = dummy<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment"># Move fast n+1 steps ahead</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">for</span> _ <span class="keyword">in</span> range(n + <span class="number">1</span>):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;fast = fast.next<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">while</span> fast:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;slow = slow.next<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;fast = fast.next<br>
+&nbsp;&nbsp;&nbsp;&nbsp;slow.next = slow.next.next<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span> dummy.next<br>
+<br>
+<span class="comment"># 6. Check if Palindrome</span><br>
+<span class="keyword">def</span> <span class="function">is_palindrome</span>(head):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">"""Check if linked list is palindrome using fast/slow + reverse"""</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">if not</span> head <span class="keyword">or not</span> head.next:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return True</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment"># Find middle</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;slow = fast = head<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">while</span> fast <span class="keyword">and</span> fast.next:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;slow = slow.next<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;fast = fast.next.next<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment"># Reverse second half</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;prev = <span class="keyword">None</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">while</span> slow:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;next_node = slow.next<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;slow.next = prev<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;prev = slow<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;slow = next_node<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment"># Compare halves</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;left, right = head, prev<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">while</span> right:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">if</span> left.val != right.val:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return False</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;left = left.next<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;right = right.next<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return True</span><br>
+<br>
+<span class="comment"># 7. Find Intersection of Two Lists</span><br>
+<span class="keyword">def</span> <span class="function">get_intersection</span>(headA, headB):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">"""Find intersection using two pointers technique"""</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">if not</span> headA <span class="keyword">or not</span> headB:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return None</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;pA, pB = headA, headB<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">while</span> pA != pB:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;pA = pA.next <span class="keyword">if</span> pA <span class="keyword">else</span> headB<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;pB = pB.next <span class="keyword">if</span> pB <span class="keyword">else</span> headA<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span> pA
+            </div>
+
+            <div class="visual">
+                <h3>🎯 Algorithm Visualization</h3>
+                <p><strong>Cycle Detection:</strong></p>
+                <p>🐢: 1 → 2 → 3 → 4 → 2 (slow pointer)</p>
+                <p>🐰: 1 → 3 → 2 → 4 → 3 → 2 (fast pointer)</p>
+                <p><strong>Meeting Point:</strong> Node 2 ✓</p>
+            </div>
+
+            <div class="complexity">
+                <strong>⏱️ Complexity Analysis:</strong><br>
+                <strong>Time:</strong> O(n) - At most 2 passes through list<br>
+                <strong>Space:</strong> O(1) - Only constant extra space<br>
+                <strong>Cycle Length:</strong> If cycle exists, meeting happens within C steps (C = cycle length)
+            </div>
+
+            <div class="example">
+                <h4>🧪 Complete Example: Cycle Detection & Analysis</h4>
+                <div class="code">
+<span class="comment"># Create test list: 1->2->3->4->2 (cycle)</span><br>
+head = create_linked_list([<span class="number">1</span>, <span class="number">2</span>, <span class="number">3</span>, <span class="number">4</span>])<br>
+create_cycle(head, <span class="number">1</span>)  <span class="comment"># Connect to index 1 (value 2)</span><br>
+<br>
+<span class="keyword">print</span>(<span class="string">f"Has cycle: {has_cycle(head)}"</span>)  <span class="comment"># True</span><br>
+cycle_start = detect_cycle_start(head)<br>
+<span class="keyword">print</span>(<span class="string">f"Cycle starts at: {cycle_start.val}"</span>)  <span class="comment"># 2</span>
+                </div>
+            </div>
+
+            <div class="pros-cons">
+                <div class="pros">
+                    <h4>✅ Advantages</h4>
+                    <ul>
+                        <li><strong>Memory Efficient:</strong> O(1) space complexity</li>
+                        <li><strong>Versatile:</strong> Works on any pointer-based structure</li>
+                        <li><strong>Mathematical Foundation:</strong> Provably correct algorithms</li>
+                        <li><strong>Multiple Applications:</strong> Cycle detection, middle finding, etc.</li>
+                        <li><strong>Interview Favorite:</strong> Common in coding interviews</li>
+                    </ul>
+                </div>
+                <div class="cons">
+                    <h4>❌ Limitations</h4>
+                    <ul>
+                        <li><strong>Pointer-Only:</strong> Limited to linked structures</li>
+                        <li><strong>Null Handling:</strong> Requires careful edge case management</li>
+                        <li><strong>Implementation Complexity:</strong> Easy to make off-by-one errors</li>
+                        <li><strong>Debugging:</strong> Can be tricky to trace through cycles</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="interactive">
+                <h4>🎮 Interactive Demo</h4>
+                <p><strong>Test Different Scenarios:</strong></p>
+                <button class="btn" onclick="testScenario('cycle')">Test Cycle Detection</button>
+                <button class="btn" onclick="testScenario('middle')">Find Middle Node</button>
+                <button class="btn" onclick="testScenario('palindrome')">Check Palindrome</button>
+                <div id="demo-result"></div>
+            </div>
+        </section>
+
+        <section id="prefix" class="section">
+            <h2>📊 Prefix Sums Technique</h2>
+            
+            <div class="grid">
+                <div class="card">
+                    <h3>Core Concept</h3>
+                    <p>Precompute cumulative sums to transform O(n) range queries into O(1) operations using mathematical properties.</p>
+                </div>
+                <div class="card">
+                    <h3>Mathematical Foundation</h3>
+                    <p>sum(i,j) = prefix[j+1] - prefix[i]<br>Uses cumulative sum properties for instant range calculations.</p>
+                </div>
+            </div>
+
+            <h3>Comprehensive Implementation</h3>
+            <div class="code">
+<span class="comment"># 1. Basic Prefix Sum Array</span><br>
+<span class="keyword">def</span> <span class="function">build_prefix_sum</span>(arr):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;n = len(arr)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;prefix = [<span class="number">0</span>] * (n + <span class="number">1</span>)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">for</span> i <span class="keyword">in</span> range(n):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;prefix[i + <span class="number">1</span>] = prefix[i] + arr[i]<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span> prefix<br>
+<br>
+<span class="comment"># 2. Range Sum Query</span><br>
+<span class="keyword">def</span> <span class="function">range_sum</span>(prefix, left, right):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span> prefix[right + <span class="number">1</span>] - prefix[left]<br>
+<br>
+<span class="comment"># 3. Subarray Sum Equals K</span><br>
+<span class="keyword">def</span> <span class="function">subarray_sum_k</span>(nums, k):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;count = <span class="number">0</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;prefix_sum = <span class="number">0</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;sum_map = {<span class="number">0</span>: <span class="number">1</span>}<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">for</span> num <span class="keyword">in</span> nums:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;prefix_sum += num<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;count += sum_map.get(prefix_sum - k, <span class="number">0</span>)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;sum_map[prefix_sum] = sum_map.get(prefix_sum, <span class="number">0</span>) + <span class="number">1</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span> count<br>
+<br>
+<span class="comment"># 4. Maximum Subarray Sum</span><br>
+<span class="keyword">def</span> <span class="function">max_subarray_sum</span>(nums):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;max_sum = current_sum = nums[<span class="number">0</span>]<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">for</span> num <span class="keyword">in</span> nums[<span class="number">1</span>:]:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;current_sum = max(num, current_sum + num)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;max_sum = max(max_sum, current_sum)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span> max_sum<br>
+<br>
+<span class="comment"># 5. 2D Prefix Sum</span><br>
+<span class="keyword">def</span> <span class="function">build_2d_prefix</span>(matrix):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">if not</span> matrix <span class="keyword">or not</span> matrix[<span class="number">0</span>]:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span> []<br>
+&nbsp;&nbsp;&nbsp;&nbsp;rows, cols = len(matrix), len(matrix[<span class="number">0</span>])<br>
+&nbsp;&nbsp;&nbsp;&nbsp;prefix = [[<span class="number">0</span>] * (cols + <span class="number">1</span>) <span class="keyword">for</span> _ <span class="keyword">in</span> range(rows + <span class="number">1</span>)]<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">for</span> i <span class="keyword">in</span> range(<span class="number">1</span>, rows + <span class="number">1</span>):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">for</span> j <span class="keyword">in</span> range(<span class="number">1</span>, cols + <span class="number">1</span>):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;prefix[i][j] = (matrix[i-<span class="number">1</span>][j-<span class="number">1</span>] + prefix[i-<span class="number">1</span>][j] +<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;prefix[i][j-<span class="number">1</span>] - prefix[i-<span class="number">1</span>][j-<span class="number">1</span>])<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span> prefix
+            </div>
+
+            <div class="complexity">
+                <strong>⏱️ Complexity Analysis:</strong><br>
+                Build: O(n) time, O(n) space<br>
+                Query: O(1) time, O(1) space<br>
+                2D Build: O(m×n) time, O(m×n) space
+            </div>
+
+            <div class="example">
+                <h4>🎯 Real Example: Range Sum Query</h4>
+                <p><strong>Array:</strong> [1, 3, 5, 7, 9, 11]</p>
+                <p><strong>Prefix:</strong> [0, 1, 4, 9, 16, 25, 36]</p>
+                <p><strong>Query sum(1,4):</strong> prefix[5] - prefix[1] = 25 - 1 = 24</p>
+                <p><strong>Verification:</strong> 3 + 5 + 7 + 9 = 24 ✓</p>
+            </div>
+
+            <div class="interactive">
+                <h4>🧮 Interactive Calculator</h4>
+                <p>Array: [2, 4, 6, 8, 10]</p>
+                <button class="btn" onclick="calculateRange(0,2)">Sum(0,2)</button>
+                <button class="btn" onclick="calculateRange(1,3)">Sum(1,3)</button>
+                <button class="btn" onclick="calculateRange(2,4)">Sum(2,4)</button>
+                <div id="result"></div>
+            </div>
+        </section>
+
+        <section id="comparison" class="section">
+            <h2>⚖️ Algorithm Comparison</h2>
+            
+            <table>
+                <tr>
+                    <th>Aspect</th>
+                    <th>Fast & Slow Pointers</th>
+                    <th>Prefix Sums</th>
+                </tr>
+                <tr>
+                    <td><strong>Primary Use</strong></td>
+                    <td>Structural analysis of linked data</td>
+                    <td>Range queries on arrays</td>
+                </tr>
+                <tr>
+                    <td><strong>Space Complexity</strong></td>
+                    <td>O(1) - Constant space</td>
+                    <td>O(n) - Additional array needed</td>
+                </tr>
+                <tr>
+                    <td><strong>Time Complexity</strong></td>
+                    <td>O(n) - Single traversal</td>
+                    <td>O(n) build + O(1) query</td>
+                </tr>
+                <tr>
+                    <td><strong>Data Structure</strong></td>
+                    <td>Linked Lists, Arrays with indices</td>
+                    <td>Arrays, Matrices</td>
+                </tr>
+                <tr>
+                    <td><strong>Key Strength</strong></td>
+                    <td>Memory efficient cycle detection</td>
+                    <td>Ultra-fast range queries</td>
+                </tr>
+            </table>
+        </section>
+
+        <section id="practice" class="section">
+            <h2>🎯 Practice Problems & Solutions</h2>
+            
+            <div class="grid">
+                <div class="card">
+                    <h3>🐢🐰 Fast & Slow Pointers</h3>
+                    <ul>
+                        <li><span class="highlight">Easy:</span> Linked List Cycle, Middle of Linked List</li>
+                        <li><span class="highlight">Medium:</span> Linked List Cycle II, Find Duplicate Number</li>
+                        <li><span class="highlight">Hard:</span> Happy Number, Palindrome Linked List</li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <h3>📊 Prefix Sums</h3>
+                    <ul>
+                        <li><span class="highlight">Easy:</span> Range Sum Query, Running Sum</li>
+                        <li><span class="highlight">Medium:</span> Subarray Sum Equals K, Product Except Self</li>
+                        <li><span class="highlight">Hard:</span> Maximum Subarray, 2D Range Sum Query</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="example">
+                <h4>💡 Pro Tips for Interviews</h4>
+                <ul>
+                    <li><strong>Fast & Slow:</strong> Always check for null pointers and empty lists</li>
+                    <li><strong>Prefix Sums:</strong> Remember the +1 offset for easier range calculations</li>
+                    <li><strong>Both:</strong> Draw diagrams to visualize the algorithm flow</li>
+                    <li><strong>Testing:</strong> Use edge cases like single elements and empty inputs</li>
+                </ul>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        function scrollTo(id) {
+            document.getElementById(id).scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function calculateRange(start, end) {
+            const arr = [2, 4, 6, 8, 10];
+            const prefix = [0, 2, 6, 12, 20, 30];
+            const result = prefix[end + 1] - prefix[start];
+            document.getElementById('result').innerHTML = 
+                `<p><strong>Sum(${start},${end}) = ${result}</strong></p>
+                 <p>Calculation: prefix[${end + 1}] - prefix[${start}] = ${prefix[end + 1]} - ${prefix[start]} = ${result}</p>`;
+        }
+
+        function testScenario(type) {
+            const resultDiv = document.getElementById('demo-result');
+            let output = '';
+            
+            switch(type) {
+                case 'cycle':
+                    output = `
+                        <h4>🔍 Cycle Detection Demo</h4>
+                        <p><strong>List:</strong> 1 → 2 → 3 → 4 → 2 (cycle)</p>
+                        <p><strong>Step 1:</strong> Slow=1, Fast=1</p>
+                        <p><strong>Step 2:</strong> Slow=2, Fast=3</p>
+                        <p><strong>Step 3:</strong> Slow=3, Fast=2 (back to cycle start)</p>
+                        <p><strong>Step 4:</strong> Slow=4, Fast=4</p>
+                        <p><strong>Step 5:</strong> Slow=2, Fast=2 ✅ <span style="color: green;">CYCLE DETECTED!</span></p>
+                        <p><strong>Cycle Start:</strong> Node with value 2</p>
+                    `;
+                    break;
+                case 'middle':
+                    output = `
+                        <h4>🎯 Find Middle Demo</h4>
+                        <p><strong>List:</strong> 1 → 2 → 3 → 4 → 5</p>
+                        <p><strong>Step 1:</strong> Slow=1, Fast=1</p>
+                        <p><strong>Step 2:</strong> Slow=2, Fast=3</p>
+                        <p><strong>Step 3:</strong> Slow=3, Fast=5</p>
+                        <p><strong>Result:</strong> Middle node = 3 ✅</p>
+                        <p><strong>For Even Length [1,2,3,4]:</strong> Returns second middle (3)</p>
+                    `;
+                    break;
+                case 'palindrome':
+                    output = `
+                        <h4>🔄 Palindrome Check Demo</h4>
+                        <p><strong>List:</strong> 1 → 2 → 3 → 2 → 1</p>
+                        <p><strong>Step 1:</strong> Find middle using fast/slow pointers</p>
+                        <p><strong>Step 2:</strong> Reverse second half: 1 → 2 ← 3 ← 2 ← 1</p>
+                        <p><strong>Step 3:</strong> Compare: (1,1)✅ (2,2)✅ (3,center)</p>
+                        <p><strong>Result:</strong> <span style="color: green;">IS PALINDROME!</span> ✅</p>
+                    `;
+                    break;
+            }
+            
+            resultDiv.innerHTML = `<div style="background: #f0f8ff; padding: 15px; border-radius: 8px; margin-top: 10px;">${output}</div>`;
+        }
+    </script>
+</body>
+</html>

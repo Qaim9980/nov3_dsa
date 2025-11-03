@@ -1,0 +1,1202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Day 3: Binary Search & Its Variants</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.7;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        
+        .container {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+            backdrop-filter: blur(10px);
+        }
+        
+        h1 {
+            color: #2c3e50;
+            font-size: 2.5rem;
+            text-align: center;
+            margin-bottom: 30px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        h2 {
+            color: #34495e;
+            margin: 40px 0 20px 0;
+            font-size: 1.8rem;
+            border-left: 6px solid #e74c3c;
+            padding-left: 20px;
+            background: linear-gradient(90deg, #f8f9fa, transparent);
+            padding: 15px 20px;
+            border-radius: 0 10px 10px 0;
+        }
+        
+        h3 {
+            color: #c0392b;
+            font-size: 1.3rem;
+            margin: 25px 0 15px 0;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #ecf0f1;
+        }
+        
+        h4 {
+            color: #34495e;
+            margin: 20px 0 10px 0;
+            font-size: 1.1rem;
+        }
+        
+        .objectives {
+            background: linear-gradient(135deg, #fdf2f2, #fef5f5);
+            padding: 25px;
+            border-radius: 15px;
+            border: 2px solid #e74c3c;
+            margin: 25px 0;
+            box-shadow: 0 5px 15px rgba(231, 76, 60, 0.1);
+        }
+        
+        .code-block {
+            background: #1a202c;
+            color: #e2e8f0;
+            padding: 25px;
+            border-radius: 12px;
+            overflow-x: auto;
+            margin: 20px 0;
+            border: 1px solid #2d3748;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+            position: relative;
+            font-family: 'Fira Code', 'Consolas', 'Monaco', 'Courier New', monospace;
+        }
+        
+        .code-block::before {
+            content: "Python";
+            position: absolute;
+            top: 8px;
+            right: 15px;
+            background: #e74c3c;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+        
+        .code-block pre {
+            margin: 0;
+            padding: 0;
+            background: transparent;
+            border: none;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            font-family: inherit;
+            font-size: 0.95rem;
+            line-height: 1.6;
+            color: inherit;
+        }
+        
+        .code-block code {
+            font-family: inherit;
+            font-size: inherit;
+            line-height: inherit;
+            color: inherit;
+            background: transparent;
+            padding: 0;
+            border-radius: 0;
+            display: block;
+            white-space: pre-wrap;
+        }
+        
+        .example {
+            background: linear-gradient(135deg, #f0f9ff, #e0f2fe);
+            padding: 20px;
+            border-radius: 12px;
+            border-left: 6px solid #0ea5e9;
+            margin: 20px 0;
+            box-shadow: 0 4px 12px rgba(14, 165, 233, 0.1);
+        }
+        
+        .warning {
+            background: linear-gradient(135deg, #fef3cd, #fef7cd);
+            padding: 20px;
+            border-radius: 12px;
+            border-left: 6px solid #ffc107;
+            margin: 20px 0;
+            box-shadow: 0 4px 12px rgba(255, 193, 7, 0.1);
+        }
+        
+        .success {
+            background: linear-gradient(135deg, #d1e7dd, #d4edda);
+            padding: 20px;
+            border-radius: 12px;
+            border-left: 6px solid #198754;
+            margin: 20px 0;
+            box-shadow: 0 4px 12px rgba(25, 135, 84, 0.1);
+        }
+        
+        .info {
+            background: linear-gradient(135deg, #e7f3ff, #f0f8ff);
+            padding: 20px;
+            border-radius: 12px;
+            border-left: 6px solid #17a2b8;
+            margin: 20px 0;
+            box-shadow: 0 4px 12px rgba(23, 162, 184, 0.1);
+        }
+        
+        .key-insight {
+            background: linear-gradient(135deg, #fef7cd, #fef3c7);
+            border: 2px solid #f59e0b;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 20px 0;
+            position: relative;
+        }
+        
+        .key-insight::before {
+            content: "🔍";
+            position: absolute;
+            top: -10px;
+            left: 20px;
+            background: #f59e0b;
+            padding: 5px 10px;
+            border-radius: 50%;
+            font-size: 1.2rem;
+        }
+        
+        .key-insight h4 {
+            color: #d97706;
+            margin-top: 10px;
+        }
+        
+        .visualization {
+            background: #1e293b;
+            color: #f1f5f9;
+            padding: 20px;
+            border-radius: 10px;
+            font-family: 'Courier New', monospace;
+            margin: 15px 0;
+            overflow-x: auto;
+            border: 2px solid #475569;
+        }
+        
+        .step-by-step {
+            background: #f8fafc;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 15px 0;
+            border-left: 4px solid #8b5cf6;
+        }
+        
+        .step-by-step h4 {
+            color: #7c3aed;
+            margin-bottom: 10px;
+        }
+        
+        .complexity {
+            display: inline-block;
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            margin: 8px 5px;
+            font-size: 0.9rem;
+            box-shadow: 0 3px 10px rgba(231, 76, 60, 0.3);
+        }
+        
+        .toc {
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            padding: 25px;
+            border-radius: 15px;
+            margin: 25px 0;
+            border: 2px solid #dee2e6;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+        
+        .toc ul {
+            list-style-type: none;
+            padding-left: 0;
+        }
+        
+        .toc li {
+            margin: 8px 0;
+            padding: 5px 0;
+        }
+        
+        .toc a {
+            text-decoration: none;
+            color: #e74c3c;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            padding: 5px 10px;
+            border-radius: 5px;
+            display: inline-block;
+        }
+        
+        .toc a:hover {
+            background: #e74c3c;
+            color: white;
+            transform: translateX(5px);
+        }
+        
+        .sample-question {
+            background: linear-gradient(135deg, #fff5f5, #fef2f2);
+            border: 2px solid #ef4444;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 20px 0;
+            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.1);
+        }
+        
+        .sample-question h4 {
+            color: #dc2626;
+            margin-bottom: 15px;
+            font-size: 1.2rem;
+        }
+        
+        ul, ol {
+            padding-left: 30px;
+            margin: 15px 0;
+        }
+        
+        li {
+            margin: 10px 0;
+            line-height: 1.6;
+        }
+        
+        pre {
+            background: #f8fafc;
+            padding: 15px;
+            border-radius: 8px;
+            overflow-x: auto;
+            border: 1px solid #e2e8f0;
+            margin: 10px 0;
+        }
+        
+        code {
+            background: #f1f5f9;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Fira Code', 'Courier New', monospace;
+            color: #1e293b;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+                margin: 10px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            h2 {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔍 Day 3: Binary Search & Its Variants</h1>
+
+        <div class="objectives">
+            <h2>🎯 Learning Objectives</h2>
+            <p>By the end of this lecture, you will:</p>
+            <ul>
+                <li>Master the binary search algorithm and its core principles</li>
+                <li>Understand when and how to apply binary search variants</li>
+                <li>Solve complex search problems with O(log n) time complexity</li>
+                <li>Recognize binary search patterns in interview questions</li>
+                <li>Implement 7+ different binary search variants confidently</li>
+            </ul>
+        </div>
+
+        <div class="toc">
+            <h2>📚 Table of Contents</h2>
+            <ul>
+                <li><a href="#introduction">1. Introduction to Binary Search</a></li>
+                <li><a href="#basic-binary-search">2. Basic Binary Search on Arrays</a></li>
+                <li><a href="#variants">3. Binary Search Variants & Patterns</a></li>
+                <li><a href="#first-last">4. Find First and Last Occurrence</a></li>
+                <li><a href="#rotated-array">5. Search in Rotated Sorted Array</a></li>
+                <li><a href="#search-answer">6. Binary Search on Answer</a></li>
+                <li><a href="#2d-matrix">7. Binary Search on 2D Matrix</a></li>
+                <li><a href="#interview-summary">8. Interview-Focused Summary</a></li>
+                <li><a href="#practice">9. Practice Problems</a></li>
+                <li><a href="#recap">10. Concept Recap</a></li>
+                <li><a href="#preview">11. Next Day Preview</a></li>
+            </ul>
+        </div>
+
+        <section id="introduction">
+            <h2>🌟 Introduction to Binary Search</h2>
+            
+            <div class="info">
+                <h3>What is Binary Search?</h3>
+                <p>Binary Search is a highly efficient algorithm for finding a target value in a <strong>sorted array</strong>. It works by repeatedly dividing the search space in half, eliminating half of the remaining elements with each comparison.</p>
+                <br>
+                <p><strong>Key Requirements:</strong></p>
+                <p>• Array must be <strong>sorted</strong> (ascending or descending)<br>
+                • Random access to elements (arrays, not linked lists)<br>
+                • Ability to compare elements with target</p>
+            </div>
+
+            <h3>Real-World Analogy: Dictionary Search</h3>
+            <div class="example">
+                <p><strong>Scenario:</strong> Finding the word "Python" in a physical dictionary</p>
+                <br>
+                <p><strong>Naive approach:</strong> Start from page 1, check every word → O(n) time</p>
+                <br>
+                <p><strong>Binary search approach:</strong></p>
+                <p>1. Open dictionary to middle page<br>
+                2. If middle word > "Python": search left half<br>
+                3. If middle word < "Python": search right half<br>
+                4. Repeat until found → O(log n) time</p>
+            </div>
+
+            <h3>Visual Explanation: Search Space Halving</h3>
+            <div class="visualization">
+                <pre>Finding target = 7 in array [1, 3, 5, 7, 9, 11, 13]
+
+Step 1: [1, 3, 5, 7, 9, 11, 13]
+         ↑        ↑         ↑
+        low      mid       high
+        mid = 7, target = 7 → FOUND!
+
+If target was 3:
+Step 1: [1, 3, 5, 7, 9, 11, 13]  mid=7 > 3, search left
+         ↑        ↑         ↑
+        low      mid       high
+
+Step 2: [1, 3, 5] | 7, 9, 11, 13  mid=3 = 3, FOUND!
+         ↑  ↑  ↑
+        low mid high</pre>
+            </div>
+
+            <div class="key-insight">
+                <h4>Why Binary Search is Powerful</h4>
+                <p><strong>Time Complexity:</strong> O(log n) - With each step, we eliminate half the search space<br>
+                <strong>Space Complexity:</strong> O(1) iterative, O(log n) recursive<br>
+                <strong>Efficiency:</strong> For 1 million elements, binary search needs at most 20 comparisons!</p>
+            </div>
+
+            <h3>When to Use Binary Search</h3>
+            <div class="step-by-step">
+                <h4>Perfect Scenarios:</h4>
+                <p>✅ Searching in sorted arrays<br>
+                ✅ Finding insertion position<br>
+                ✅ Finding first/last occurrence<br>
+                ✅ Search in rotated sorted arrays<br>
+                ✅ "Binary search on answer" problems<br>
+                ✅ 2D matrix search (sorted rows/columns)</p>
+            </div>
+
+            <div class="warning">
+                <h4>⚠️ When NOT to Use Binary Search</h4>
+                <p>❌ Unsorted data<br>
+                ❌ Linked lists (no random access)<br>
+                ❌ Very small arrays (linear search might be faster)<br>
+                ❌ When you need all occurrences (unless using variants)</p>
+            </div>
+        </section>
+
+        <section id="basic-binary-search">
+            <h2>🔢 Basic Binary Search on Arrays</h2>
+
+            <h3>Standard Binary Search - Iterative Implementation</h3>
+            <div class="code-block">
+                <pre><code>def binary_search_iterative(arr, target):
+    """
+    Standard Binary Search - Iterative Version
+    Time: O(log n), Space: O(1)
+    
+    Returns: index of target if found, -1 otherwise
+    """
+    left, right = 0, len(arr) - 1
+    
+    while left <= right:
+        # Avoid integer overflow: mid = (left + right) // 2
+        mid = left + (right - left) // 2
+        
+        if arr[mid] == target:
+            return mid
+        elif arr[mid] < target:
+            left = mid + 1  # Search right half
+        else:
+            right = mid - 1  # Search left half
+    
+    return -1  # Target not found
+
+# Example usage
+arr = [1, 3, 5, 7, 9, 11, 13, 15]
+result = binary_search_iterative(arr, 7)
+print(f"Index of 7: {result}")  # Output: 3</code></pre>
+            </div>
+
+            <h3>Standard Binary Search - Recursive Implementation</h3>
+            <div class="code-block">
+                <pre><code>def binary_search_recursive(arr, target, left=0, right=None):
+    """
+    Standard Binary Search - Recursive Version
+    Time: O(log n), Space: O(log n) due to recursion stack
+    """
+    if right is None:
+        right = len(arr) - 1
+    
+    # Base case: search space exhausted
+    if left > right:
+        return -1
+    
+    mid = left + (right - left) // 2
+    
+    if arr[mid] == target:
+        return mid
+    elif arr[mid] < target:
+        return binary_search_recursive(arr, target, mid + 1, right)
+    else:
+        return binary_search_recursive(arr, target, left, mid - 1)
+
+# Example usage
+arr = [2, 4, 6, 8, 10, 12, 14]
+result = binary_search_recursive(arr, 10)
+print(f"Index of 10: {result}")  # Output: 4</code></pre>
+            </div>
+
+            <h3>Detailed Dry Run Example</h3>
+            <div class="step-by-step">
+                <h4>Array: [1, 3, 5, 7, 9, 11, 13], Target: 9</h4>
+            </div>
+            
+            <div class="visualization">
+                <pre><strong>Step-by-Step Execution:</strong>
+
+┌──────┬──────┬───────┬─────┬─────────────────────────────┬────────────┐
+│ Step │ Left │ Right │ Mid │ arr[mid] vs target          │ Action     │
+├──────┼──────┼───────┼─────┼─────────────────────────────┼────────────┤
+│  1   │  0   │   6   │  3  │ arr[3]=7 < 9               │ left=mid+1 │
+├──────┼──────┼───────┼─────┼─────────────────────────────┼────────────┤
+│  2   │  4   │   6   │  5  │ arr[5]=11 > 9              │ right=mid-1│
+├──────┼──────┼───────┼─────┼─────────────────────────────┼────────────┤
+│  3   │  4   │   4   │  4  │ arr[4]=9 == 9              │ FOUND!     │
+└──────┴──────┴───────┴─────┴─────────────────────────────┴────────────┘
+
+<strong>🎯 Result: Found at index 4</strong>
+
+<strong>Visual Array State:</strong>
+Step 1: [1, 3, 5, 7, 9, 11, 13]
+         ↑        ↑          ↑
+        left     mid        right
+
+Step 2: [1, 3, 5, 7, 9, 11, 13]
+                     ↑   ↑   ↑
+                   left mid right
+
+Step 3: [1, 3, 5, 7, 9, 11, 13]
+                     ↑
+                   found!</pre>
+            </div>
+
+            <div class="warning">
+                <h3>⚠️ Common Pitfalls and Edge Cases</h3>
+                <h4>1. Integer Overflow</h4>
+                <p><strong>Wrong:</strong> <code>mid = (left + right) // 2</code><br>
+                <strong>Right:</strong> <code>mid = left + (right - left) // 2</code></p>
+                
+                <h4>2. Infinite Loop</h4>
+                <p><strong>Issue:</strong> Using <code>while left < right</code> with wrong mid calculation<br>
+                <strong>Solution:</strong> Use <code>while left <= right</code> and proper boundary updates</p>
+                
+                <h4>3. Off-by-One Errors</h4>
+                <p><strong>Issue:</strong> <code>left = mid</code> or <code>right = mid</code><br>
+                <strong>Solution:</strong> <code>left = mid + 1</code> and <code>right = mid - 1</code></p>
+            </div>
+
+            <div class="success">
+                <h3>✅ Binary Search Template (Safe Version)</h3>
+                <div class="code-block">
+                    <pre><code>def binary_search_template(arr, target):
+    """
+    Safe Binary Search Template - Handles all edge cases
+    """
+    if not arr:
+        return -1
+    
+    left, right = 0, len(arr) - 1
+    
+    while left <= right:
+        mid = left + (right - left) // 2
+        
+        if arr[mid] == target:
+            return mid
+        elif arr[mid] < target:
+            left = mid + 1
+        else:
+            right = mid - 1
+    
+    return -1</code></pre>
+                </div>
+            </div>
+
+            <div class="sample-question">
+                <h4>🤔 Quick Check: Complexity Analysis</h4>
+                <p><strong>Q:</strong> Why is binary search O(log n)?</p>
+                <p><strong>A:</strong> Each comparison eliminates half the search space. For n elements, we need at most log₂(n) comparisons.</p>
+                <br>
+                <p><strong>Example:</strong> Array of 1000 elements → max 10 comparisons (2¹⁰ = 1024)</p>
+            </div>
+        <section id="variants">
+            <h2>🔄 Binary Search Variants & Patterns</h2>
+            
+            <div class="info">
+                <p>Binary search isn't just about finding exact matches. Many complex problems can be solved using binary search variants. Here are the most important patterns you'll encounter in interviews:</p>
+            </div>
+
+            <div class="step-by-step">
+                <h4>7 Essential Binary Search Patterns:</h4>
+                <p>1. <strong>Find First/Last Occurrence</strong> - Handle duplicates<br>
+                2. <strong>Count Occurrences</strong> - Combine first and last<br>
+                3. <strong>Search in Rotated Array</strong> - Modified sorted array<br>
+                4. <strong>Find Minimum in Rotated Array</strong> - No target needed<br>
+                5. <strong>Binary Search on Answer</strong> - Search solution space<br>
+                6. <strong>2D Matrix Search</strong> - Extend to 2 dimensions<br>
+                7. <strong>Square Root</strong> - Mathematical applications</p>
+            </div>
+        </section>
+
+        <section id="first-last">
+            <h2>🎯 Find First and Last Occurrence</h2>
+
+            <div class="sample-question">
+                <h4>Problem Statement</h4>
+                <p>Given a sorted array with duplicates, find the first and last position of a target element. Return [-1, -1] if not found.</p>
+                
+                <p><strong>Example:</strong><br>
+                Input: nums = [5,7,7,8,8,10], target = 8<br>
+                Output: [3,4]<br>
+                Explanation: 8 appears at indices 3 and 4</p>
+            </div>
+
+            <h3>Approach: Two Binary Searches</h3>
+            <div class="key-insight">
+                <h4>Key Insight</h4>
+                <p>Use two separate binary searches:<br>
+                1. <strong>Left-biased search</strong> to find first occurrence<br>
+                2. <strong>Right-biased search</strong> to find last occurrence</p>
+            </div>
+
+            <div class="code-block">
+                <pre><code>def search_range(nums, target):
+    """
+    Find first and last position of target in sorted array
+    Time: O(log n), Space: O(1)
+    """
+    def find_first(nums, target):
+        left, right = 0, len(nums) - 1
+        first_pos = -1
+        
+        while left <= right:
+            mid = left + (right - left) // 2
+            
+            if nums[mid] == target:
+                first_pos = mid  # Record position
+                right = mid - 1  # Continue searching left
+            elif nums[mid] < target:
+                left = mid + 1
+            else:
+                right = mid - 1
+        
+        return first_pos
+    
+    def find_last(nums, target):
+        left, right = 0, len(nums) - 1
+        last_pos = -1
+        
+        while left <= right:
+            mid = left + (right - left) // 2
+            
+            if nums[mid] == target:
+                last_pos = mid   # Record position
+                left = mid + 1   # Continue searching right
+            elif nums[mid] < target:
+                left = mid + 1
+            else:
+                right = mid - 1
+        
+        return last_pos
+    
+    if not nums:
+        return [-1, -1]
+    
+    first = find_first(nums, target)
+    if first == -1:
+        return [-1, -1]
+    
+    last = find_last(nums, target)
+    return [first, last]
+
+# Example usage
+nums = [5, 7, 7, 8, 8, 10]
+result = search_range(nums, 8)
+print(f"Range of 8: {result}")  # Output: [3, 4]</code></pre>
+            </div>
+
+            <h3>Detailed Dry Run: Finding First Occurrence</h3>
+            <div class="visualization">
+                <pre><strong>Array: [5, 7, 7, 8, 8, 10], Target: 8</strong>
+
+<strong>Finding FIRST occurrence:</strong>
+┌──────┬──────┬───────┬─────┬─────────────────┬─────────────┬────────────┐
+│ Step │ Left │ Right │ Mid │ nums[mid]       │ first_pos   │ Action     │
+├──────┼──────┼───────┼─────┼─────────────────┼─────────────┼────────────┤
+│  1   │  0   │   5   │  2  │ 7 < 8          │     -1      │ left=mid+1 │
+├──────┼──────┼───────┼─────┼─────────────────┼─────────────┼────────────┤
+│  2   │  3   │   5   │  4  │ 8 == 8         │      4      │ right=mid-1│
+├──────┼──────┼───────┼─────┼─────────────────┼─────────────┼────────────┤
+│  3   │  3   │   3   │  3  │ 8 == 8         │      3      │ right=mid-1│
+├──────┼──────┼───────┼─────┼─────────────────┼─────────────┼────────────┤
+│  4   │  3   │   2   │  -  │ left > right   │      3      │ STOP       │
+└──────┴──────┴───────┴─────┴─────────────────┴─────────────┴────────────┘
+
+<strong>🎯 First occurrence at index: 3</strong></pre>
+            </div>
+
+            <h3>Count Occurrences (Bonus)</h3>
+            <div class="code-block">
+                <pre><code>def count_occurrences(nums, target):
+    """
+    Count total occurrences of target using first and last position
+    Time: O(log n), Space: O(1)
+    """
+    first_last = search_range(nums, target)
+    
+    if first_last[0] == -1:
+        return 0
+    
+    return first_last[1] - first_last[0] + 1
+
+# Example
+nums = [5, 7, 7, 8, 8, 10]
+count = count_occurrences(nums, 8)
+print(f"Count of 8: {count}")  # Output: 2</code></pre>
+            </div>
+        </section>
+
+        <section id="rotated-array">
+            <h2>🔄 Search in Rotated Sorted Array</h2>
+
+            <div class="sample-question">
+                <h4>Problem Statement</h4>
+                <p>A sorted array has been rotated at some pivot. Find the target element's index, or return -1 if not found.</p>
+                
+                <p><strong>Example:</strong><br>
+                Input: nums = [4,5,6,7,0,1,2], target = 0<br>
+                Output: 4<br>
+                Explanation: 0 is at index 4 in the rotated array</p>
+            </div>
+
+            <h3>Understanding Rotated Arrays</h3>
+            <div class="visualization">
+                <pre><strong>Original sorted array:</strong> [0, 1, 2, 4, 5, 6, 7]
+
+<strong>Rotated at pivot 4:</strong>     [4, 5, 6, 7, 0, 1, 2]
+                              ↑           ↑
+                           pivot      rotation point
+
+<strong>Key insight:</strong> At least one half is always properly sorted!</pre>
+            </div>
+
+            <div class="key-insight">
+                <h4>Algorithm Strategy</h4>
+                <p>1. Find which half is sorted (left or right)<br>
+                2. Check if target lies in the sorted half<br>
+                3. If yes, search that half; if no, search the other half<br>
+                4. Repeat until found or search space exhausted</p>
+            </div>
+
+            <div class="code-block">
+                <pre><code>def search_rotated_array(nums, target):
+    """
+    Search target in rotated sorted array
+    Time: O(log n), Space: O(1)
+    """
+    if not nums:
+        return -1
+    
+    left, right = 0, len(nums) - 1
+    
+    while left <= right:
+        mid = left + (right - left) // 2
+        
+        if nums[mid] == target:
+            return mid
+        
+        # Check which half is sorted
+        if nums[left] <= nums[mid]:  # Left half is sorted
+            # Check if target is in sorted left half
+            if nums[left] <= target < nums[mid]:
+                right = mid - 1  # Search left half
+            else:
+                left = mid + 1   # Search right half
+        else:  # Right half is sorted
+            # Check if target is in sorted right half
+            if nums[mid] < target <= nums[right]:
+                left = mid + 1   # Search right half
+            else:
+                right = mid - 1  # Search left half
+    
+    return -1
+
+# Example usage
+nums = [4, 5, 6, 7, 0, 1, 2]
+result = search_rotated_array(nums, 0)
+print(f"Index of 0: {result}")  # Output: 4</code></pre>
+            </div>
+
+            <h3>Detailed Dry Run</h3>
+            <div class="visualization">
+                <pre><strong>Array: [4, 5, 6, 7, 0, 1, 2], Target: 0</strong>
+
+┌──────┬──────┬───────┬─────┬─────────┬──────────────────┬────────────┐
+│ Step │ Left │ Right │ Mid │nums[mid]│ Sorted Half      │ Action     │
+├──────┼──────┼───────┼─────┼─────────┼──────────────────┼────────────┤
+│  1   │  0   │   6   │  3  │    7    │ Left [4,5,6,7]   │ right=mid-1│
+│      │      │       │     │         │ 0 not in [4,7)   │            │
+├──────┼──────┼───────┼─────┼─────────┼──────────────────┼────────────┤
+│  2   │  0   │   2   │  1  │    5    │ Left [4,5]       │ right=mid-1│
+│      │      │       │     │         │ 0 not in [4,5)   │            │
+├──────┼──────┼───────┼─────┼─────────┼──────────────────┼────────────┤
+│  3   │  0   │   0   │  0  │    4    │ Single element   │ right=mid-1│
+│      │      │       │     │         │ 0 ≠ 4            │            │
+└──────┴──────┴───────┴─────┴─────────┴──────────────────┴────────────┘
+
+<strong>Wait! Let me recalculate with correct array indexing...</strong>
+
+<strong>Array: [4, 5, 6, 7, 0, 1, 2], Target: 0</strong>
+<strong>Indices: 0  1  2  3  4  5  6</strong>
+
+┌──────┬──────┬───────┬─────┬─────────┬──────────────────┬────────────┐
+│ Step │ Left │ Right │ Mid │nums[mid]│ Analysis         │ Action     │
+├──────┼──────┼───────┼─────┼─────────┼──────────────────┼────────────┤
+│  1   │  0   │   6   │  3  │    7    │ Left sorted      │ left=mid+1 │
+│      │      │       │     │         │ 0 ∉ [4,7)       │            │
+├──────┼──────┼───────┼─────┼─────────┼──────────────────┼────────────┤
+│  2   │  4   │   6   │  5  │    1    │ Right sorted     │ right=mid-1│
+│      │      │       │     │         │ 0 ∉ (1,2]       │            │
+├──────┼──────┼───────┼─────┼─────────┼──────────────────┼────────────┤
+│  3   │  4   │   4   │  4  │    0    │ Found target!    │ RETURN 4   │
+└──────┴──────┴───────┴─────┴─────────┴──────────────────┴────────────┘
+
+<strong>🎯 Found at index: 4</strong></pre>
+            </div>
+        </section>
+
+        <section id="search-answer">
+            <h2>🎲 Binary Search on Answer</h2>
+
+            <div class="info">
+                <p><strong>"Binary Search on Answer"</strong> is a powerful technique where we binary search on the <strong>solution space</strong> rather than the input array. This pattern is used when:</p>
+                <p>• We need to find the minimum/maximum value that satisfies a condition<br>
+                • The answer space is monotonic (if x works, then x+1 also works, or vice versa)<br>
+                • We can efficiently check if a candidate answer is valid</p>
+            </div>
+
+            <h3>Problem: Koko Eating Bananas (LeetCode 875)</h3>
+            <div class="sample-question">
+                <h4>Problem Statement</h4>
+                <p>Koko loves bananas. There are n piles of bananas, and she has h hours to eat them all. Find the minimum eating speed k (bananas per hour) such that she can eat all bananas within h hours.</p>
+                
+                <p><strong>Example:</strong><br>
+                Input: piles = [3,6,7,11], h = 8<br>
+                Output: 4<br>
+                Explanation: At speed 4, Koko needs 1+2+2+3=8 hours</p>
+            </div>
+
+            <div class="key-insight">
+                <h4>Binary Search on Answer Strategy</h4>
+                <p><strong>Search Space:</strong> Speed from 1 to max(piles)<br>
+                <strong>Monotonic Property:</strong> If speed k works, then k+1 also works<br>
+                <strong>Goal:</strong> Find minimum k that satisfies the condition</p>
+            </div>
+
+            <div class="code-block">
+                <pre><code>def min_eating_speed(piles, h):
+    """
+    Find minimum eating speed using binary search on answer
+    Time: O(n * log(max_pile)), Space: O(1)
+    """
+    def can_finish(piles, speed, h):
+        """Check if Koko can finish all bananas at given speed"""
+        total_hours = 0
+        for pile in piles:
+            # Ceiling division: (pile + speed - 1) // speed
+            total_hours += (pile + speed - 1) // speed
+        return total_hours <= h
+    
+    # Binary search on speed (answer space)
+    left, right = 1, max(piles)
+    
+    while left < right:
+        mid = left + (right - left) // 2
+        
+        if can_finish(piles, mid, h):
+            right = mid  # mid works, try smaller speed
+        else:
+            left = mid + 1  # mid doesn't work, need faster speed
+    
+    return left
+
+# Example usage
+piles = [3, 6, 7, 11]
+h = 8
+result = min_eating_speed(piles, h)
+print(f"Minimum eating speed: {result}")  # Output: 4</code></pre>
+            </div>
+
+            <h3>Dry Run: Binary Search on Answer</h3>
+            <div class="visualization">
+                <pre><strong>Piles: [3, 6, 7, 11], Hours: 8</strong>
+
+<strong>Search space: speed from 1 to 11</strong>
+
+┌──────┬──────┬───────┬─────┬─────────────────────┬─────────────┬────────────┐
+│ Step │ Left │ Right │ Mid │ Hours at speed mid  │ Can finish? │ Action     │
+├──────┼──────┼───────┼─────┼─────────────────────┼─────────────┼────────────┤
+│  1   │  1   │  11   │  6  │ 1+1+2+2 = 6 ≤ 8   │     Yes     │ right=mid  │
+├──────┼──────┼───────┼─────┼─────────────────────┼─────────────┼────────────┤
+│  2   │  1   │   6   │  3  │ 1+2+3+4 = 10 > 8   │     No      │ left=mid+1 │
+├──────┼──────┼───────┼─────┼─────────────────────┼─────────────┼────────────┤
+│  3   │  4   │   6   │  5  │ 1+2+2+3 = 8 ≤ 8    │     Yes     │ right=mid  │
+├──────┼──────┼───────┼─────┼─────────────────────┼─────────────┼────────────┤
+│  4   │  4   │   5   │  4  │ 1+2+2+3 = 8 ≤ 8    │     Yes     │ right=mid  │
+├──────┼──────┼───────┼─────┼─────────────────────┼─────────────┼────────────┤
+│  5   │  4   │   4   │  -  │ left == right       │      -      │ STOP       │
+└──────┴──────┴───────┴─────┴─────────────────────┴─────────────┴────────────┘
+
+<strong>🎯 Minimum speed: 4</strong>
+
+<strong>Verification at speed 4:</strong>
+Pile 3: ⌈3/4⌉ = 1 hour
+Pile 6: ⌈6/4⌉ = 2 hours  
+Pile 7: ⌈7/4⌉ = 2 hours
+Pile 11: ⌈11/4⌉ = 3 hours
+Total: 1+2+2+3 = 8 hours ✓</pre>
+            </div>
+
+            <h3>Another Example: Minimum Days to Make m Bouquets</h3>
+            <div class="code-block">
+                <pre><code>def min_days_bouquets(bloom_day, m, k):
+    """
+    Find minimum days to make m bouquets, each needing k adjacent flowers
+    Time: O(n * log(max_day)), Space: O(1)
+    """
+    if m * k > len(bloom_day):
+        return -1
+    
+    def can_make_bouquets(bloom_day, days, m, k):
+        """Check if we can make m bouquets in given days"""
+        bouquets = 0
+        consecutive = 0
+        
+        for day in bloom_day:
+            if day <= days:  # Flower has bloomed
+                consecutive += 1
+                if consecutive == k:  # Made one bouquet
+                    bouquets += 1
+                    consecutive = 0
+            else:
+                consecutive = 0  # Reset consecutive count
+        
+        return bouquets >= m
+    
+    left, right = min(bloom_day), max(bloom_day)
+    
+    while left < right:
+        mid = left + (right - left) // 2
+        
+        if can_make_bouquets(bloom_day, mid, m, k):
+            right = mid
+        else:
+            left = mid + 1
+    
+    return left</code></pre>
+            </div>
+        </section>
+
+        <section id="2d-matrix">
+            <h2>🔲 Binary Search on 2D Matrix</h2>
+
+            <div class="sample-question">
+                <h4>Problem Statement</h4>
+                <p>Search for a target value in an m x n matrix where:</p>
+                <p>• Each row is sorted in ascending order<br>
+                • First integer of each row > last integer of previous row</p>
+                
+                <p><strong>Example:</strong><br>
+                Matrix = [[1,4,7,11],[2,5,8,12],[3,6,9,16]]<br>
+                Target = 5, Output: true</p>
+            </div>
+
+            <h3>Approach 1: Treat as 1D Array</h3>
+            <div class="key-insight">
+                <h4>Key Insight</h4>
+                <p>Since the matrix is fully sorted, we can treat it as a flattened 1D array and use standard binary search with coordinate conversion.</p>
+            </div>
+
+            <div class="code-block">
+                <pre><code>def search_matrix_2d(matrix, target):
+    """
+    Search in 2D matrix using binary search (treat as 1D)
+    Time: O(log(m*n)), Space: O(1)
+    """
+    if not matrix or not matrix[0]:
+        return False
+    
+    m, n = len(matrix), len(matrix[0])
+    left, right = 0, m * n - 1
+    
+    while left <= right:
+        mid = left + (right - left) // 2
+        
+        # Convert 1D index to 2D coordinates
+        row = mid // n
+        col = mid % n
+        mid_value = matrix[row][col]
+        
+        if mid_value == target:
+            return True
+        elif mid_value < target:
+            left = mid + 1
+        else:
+            right = mid - 1
+    
+    return False
+
+# Example usage
+matrix = [
+    [1,  4,  7, 11],
+    [2,  5,  8, 12],
+    [3,  6,  9, 16]
+]
+result = search_matrix_2d(matrix, 5)
+print(f"Found 5: {result}")  # Output: True</code></pre>
+            </div>
+
+            <h3>Coordinate Conversion Visualization</h3>
+            <div class="visualization">
+                <pre><strong>Matrix (3x4):</strong>
+┌─────┬─────┬─────┬─────┐
+│  1  │  4  │  7  │ 11  │  ← Row 0
+├─────┼─────┼─────┼─────┤
+│  2  │  5  │  8  │ 12  │  ← Row 1  
+├─────┼─────┼─────┼─────┤
+│  3  │  6  │  9  │ 16  │  ← Row 2
+└─────┴─────┴─────┴─────┘
+
+<strong>1D Array view:</strong> [1, 4, 7, 11, 2, 5, 8, 12, 3, 6, 9, 16]
+<strong>Indices:</strong>        0  1  2   3  4  5  6   7  8  9 10  11
+
+<strong>Coordinate Conversion:</strong>
+1D index → 2D coordinates
+index = 5 → row = 5 // 4 = 1, col = 5 % 4 = 1
+matrix[1][1] = 5 ✓
+
+<strong>Binary Search for target = 5:</strong>
+left=0, right=11, mid=5 → matrix[1][1] = 5 → FOUND!</pre>
+            </div>
+
+            <h3>Approach 2: Search Row, Then Column</h3>
+            <div class="code-block">
+                <pre><code>def search_matrix_two_step(matrix, target):
+    """
+    Two-step approach: find row, then search in that row
+    Time: O(log m + log n), Space: O(1)
+    """
+    if not matrix or not matrix[0]:
+        return False
+    
+    m, n = len(matrix), len(matrix[0])
+    
+    # Step 1: Find the correct row using binary search
+    top, bottom = 0, m - 1
+    target_row = -1
+    
+    while top <= bottom:
+        mid = top + (bottom - top) // 2
+        
+        if matrix[mid][0] <= target <= matrix[mid][n-1]:
+            target_row = mid
+            break
+        elif matrix[mid][0] > target:
+            bottom = mid - 1
+        else:
+            top = mid + 1
+    
+    if target_row == -1:
+        return False
+    
+    # Step 2: Binary search in the target row
+    left, right = 0, n - 1
+    
+    while left <= right:
+        mid = left + (right - left) // 2
+        
+        if matrix[target_row][mid] == target:
+            return True
+        elif matrix[target_row][mid] < target:
+            left = mid + 1
+        else:
+            right = mid - 1
+    
+    return False</code></pre>
+            </div>
+        </section>
+
+        <section id="interview-summary">
+            <h2>🎯 Interview-Focused Summary</h2>
+
+            <h3>Binary Search Checklist: When to Apply</h3>
+            <div class="success">
+                <h4>✅ Perfect Binary Search Scenarios:</h4>
+                <p>1. <strong>Sorted array</strong> + need to find specific element<br>
+                2. <strong>Find insertion position</strong> in sorted array<br>
+                3. <strong>Search space is monotonic</strong> (if x works, x+1 works)<br>
+                4. <strong>Can efficiently validate</strong> a candidate answer<br>
+                5. <strong>Need O(log n) time</strong> instead of O(n)<br>
+                6. <strong>Problem mentions</strong> "minimum/maximum satisfying condition"</p>
+            </div>
+
+            <h3>Universal Binary Search Template</h3>
+            <div class="code-block">
+                <pre><code>def binary_search_template(left, right, condition):
+    """
+    Universal template for binary search problems
+    """
+    while left < right:
+        mid = left + (right - left) // 2
+        
+        if condition(mid):
+            right = mid  # mid satisfies condition, try smaller values
+        else:
+            left = mid + 1  # mid doesn't satisfy, need larger values
+    
+    return left</code></pre>
+            </div>
+
+            <div class="warning">
+                <h3>⚠️ Common Interview Mistakes</h3>
+                <p><strong>Integer Overflow:</strong> Use <code>left + (right - left) // 2</code><br>
+                <strong>Infinite Loop:</strong> Wrong boundary updates<br>
+                <strong>Off-by-One:</strong> Incorrect initial boundaries<br>
+                <strong>Wrong Logic:</strong> Confusing left vs right updates</p>
+            </div>
+        </section>
+
+        <section id="practice">
+            <h2>🏃‍♂️ Practice Problems</h2>
+
+            <div class="sample-question">
+                <h4>Problem 1: Find Peak Element</h4>
+                <p>Find any peak element where nums[i] > nums[i-1] and nums[i] > nums[i+1].</p>
+                <div class="code-block">
+                    <pre><code>def find_peak_element(nums):
+    # Hint: Compare nums[mid] with nums[mid+1]
+    # If nums[mid] < nums[mid+1], peak is on right side
+    pass</code></pre>
+                </div>
+            </div>
+
+            <div class="sample-question">
+                <h4>Problem 2: Search Insert Position</h4>
+                <p>Find the index where target should be inserted to maintain sorted order.</p>
+                <div class="code-block">
+                    <pre><code>def search_insert(nums, target):
+    # Hint: When target not found, left gives insertion position
+    pass</code></pre>
+                </div>
+            </div>
+
+            <div class="sample-question">
+                <h4>Challenge: Aggressive Cows</h4>
+                <p>Place c cows in n stalls to maximize minimum distance between any two cows.</p>
+                <div class="code-block">
+                    <pre><code>def aggressive_cows(stalls, cows):
+    # Binary search on answer: the minimum distance
+    # For each distance, check if we can place all cows
+    pass</code></pre>
+                </div>
+            </div>
+        </section>
+
+        <section id="recap">
+            <h2>📝 Concept Recap</h2>
+            <div class="success">
+                <h3>Key Takeaways</h3>
+                <p>✅ <strong>Binary Search Fundamentals</strong> - O(log n) search in sorted data<br>
+                ✅ <strong>Find First/Last Occurrence</strong> - Handle duplicates with left/right bias<br>
+                ✅ <strong>Rotated Array Search</strong> - Identify which half is sorted<br>
+                ✅ <strong>Binary Search on Answer</strong> - Search solution space, not input<br>
+                ✅ <strong>2D Matrix Search</strong> - Flatten to 1D or two-step approach<br>
+                ✅ <strong>Mathematical Applications</strong> - Square root, power functions</p>
+            </div>
+
+            <div class="info">
+                <h3>Essential Templates Mastered</h3>
+                <p>1. <strong>Standard Binary Search:</strong> <code>while left <= right</code><br>
+                2. <strong>Left-Biased Search:</strong> Find first occurrence<br>
+                3. <strong>Right-Biased Search:</strong> Find last occurrence<br>
+                4. <strong>Binary Search on Answer:</strong> Search solution space</p>
+            </div>
+        </section>
+
+        <section id="preview">
+            <h2>🔮 Next Day Preview</h2>
+            <div class="info">
+                <h3>Day 4: Divide and Conquer Algorithms</h3>
+                <p>Tomorrow we'll explore the powerful divide and conquer paradigm:</p>
+                <p>• <strong>Merge Sort & Quick Sort</strong> - Classic sorting algorithms<br>
+                • <strong>Maximum Subarray (D&C)</strong> - Alternative to Kadane's algorithm<br>
+                • <strong>Master Theorem</strong> - Analyzing recursive time complexity<br>
+                • <strong>Fast Exponentiation</strong> - Mathematical applications<br>
+                • <strong>Closest Pair of Points</strong> - Geometric algorithms</p>
+            </div>
+
+            <div class="key-insight">
+                <h4>Connection to Binary Search</h4>
+                <p>Binary search is actually a divide and conquer algorithm! Tomorrow we'll see how this paradigm applies to sorting, mathematical problems, and geometric algorithms.</p>
+            </div>
+        </section>
+
+        <div class="success">
+            <h2>📊 Day 3 Summary Statistics</h2>
+            <ul>
+                <li><strong>Algorithms Covered:</strong> 7+ binary search variants</li>
+                <li><strong>Time Complexity Mastered:</strong> O(log n) search techniques</li>
+                <li><strong>Problems Solved:</strong> 8+ LeetCode-style problems</li>
+                <li><strong>Templates Learned:</strong> 4 essential binary search patterns</li>
+                <li><strong>Interview Prep:</strong> Complete checklist and common pitfalls</li>
+            </ul>
+            <p><strong>Next Steps:</strong> Practice the problems, master the templates, and get ready for divide and conquer algorithms!</p>
+        </div>
+    </div>
+</body>
+</html>
